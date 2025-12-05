@@ -1,32 +1,64 @@
 import React, { useState, useEffect } from "react";
-import TodoInput from "./components/molecules/TodoInput";
-import TodoList from "./components/organisms/TodoList";
+import LoadingText from "./components/atoms/LoadingText";
+import ErrorText from "./components/atoms/ErrorText";
+import SearchInput from "./components/molecules/SearchInput";
+import PaginationButtons from "./components/molecules/PaginationButtons";
+import FilteredTodoList from "./components/organisms/FilteredTodoList";
 
 export default function App() {
-  const [todos, setTodos] = useState([]);
+  const [data, setData] = useState([]);
+  const [filtered, setFiltered] = useState([]);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const fetchData = () => {
+    setLoading(true);
+    fetch(`https://jsonplaceholder.typicode.com/todos?_limit=5&_page=${page}`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Veri alınamadı");
+        return res.json();
+      })
+      .then((json) => {
+        setData(json);
+        setFiltered(json);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+  };
 
   useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/todos?_limit=5")
-      .then((res) => res.json())
-      .then((data) => {
-        const titles = data.map((item) => item.title);
-        setTodos(titles);
-      });
-  }, []);
+    fetchData();
+  }, [page]);
 
-  const addTodo = (text) => {
-    setTodos((prev) => [...prev, text]);
-  };
+  useEffect(() => {
+    const f = data.filter((item) =>
+      item.title.toLowerCase().includes(search.toLowerCase())
+    );
+    setFiltered(f);
+  }, [search, data]);
 
-  const deleteTodo = (index) => {
-    setTodos((prev) => prev.filter((_, i) => i !== index));
-  };
+  if (loading) return <LoadingText />;
+  if (error) return <ErrorText message={error} />;
 
   return (
     <div style={{ width: 400, margin: "40px auto" }}>
-      <h2>Todo App</h2>
-      <TodoInput onAdd={addTodo} />
-      <TodoList items={todos} onDelete={deleteTodo} />
+      <h2>Todo Search + Pagination</h2>
+
+      <SearchInput value={search} onChange={setSearch} />
+
+      <FilteredTodoList items={filtered} />
+
+      <PaginationButtons
+        page={page}
+        onPrev={() => setPage((p) => p - 1)}
+        onNext={() => setPage((p) => p + 1)}
+      />
     </div>
   );
 }
