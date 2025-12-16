@@ -1,4 +1,7 @@
 export default function LoadingText() {
-  return 
-   <p>Yükleniyor...</p>;
+  // Bu bileşen, veri henüz yüklenmediyse kullanıcıya beklemesi gerektiğini söyler.
+  // Genellikle veri çekme (fetch) işlemi bitene kadar ekranda bu yazı gösterilir.
+  return (
+    <p>Yükleniyor...</p>
+  );
 }
